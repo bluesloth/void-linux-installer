@@ -2,6 +2,18 @@
 
 > **Merged (2026-11-16):** 3.2.08–3.2.16 updates imported from `CHANGELOG-void-installer.md` (Void_Linux_Installer 3.2.16 integration).
 
+## [Version-3.2.27] — 2026-12-26 (docs: COSMIC menu text) `[COSMIC-DOC-TEXT]`
+
+### Changed
+
+- The desktop menu's COSMIC description no longer names a fixed COSMIC
+  release ("COSMIC 1.10 templates"); it now says "COSMIC templates", so the
+  text no longer goes stale when the COSMIC repository advances. No install
+  behavior change: Discover and COSMIC packages were already resolved
+  dynamically from their served repositories without version pins.
+- Current-version stamps in README.md / INSTALL_PROMPTS.md advanced to
+  Version-3.2.27.
+
 ## [Version-3.2.26] — 2026-11-20 (one prompt, cached) `[FLATPAK-POLKIT-KEEP]`
 
 ### Fixed

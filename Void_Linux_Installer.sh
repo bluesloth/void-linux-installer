@@ -2,7 +2,7 @@
 set -eE
 set -o pipefail
 
-SCRIPT_VERSION="Version-3.2.26"
+SCRIPT_VERSION="Version-3.2.27"
 
 AUTO_YES="${AUTO_YES:-0}"
 PROFILE_FILE="${PROFILE_FILE:-}"
@@ -2621,7 +2621,7 @@ echo "  ${C_BOLD}2)${C_RST} GNOME — Wayland session, confirmed available on Vo
 echo "  ${C_BOLD}3)${C_RST} ${C_GRN}COSMIC${C_RST} — the System76 desktop, installed from this"
 echo "     project's own repo at https://bluesloth.github.io/void-linux-cosmic/"
 echo "     (audit: https://github.com/bluesloth/void-linux-cosmic), whose COSMIC"
-echo "     1.10 templates are built from scratch, tracking System76 / Pop!_OS COSMIC."
+echo "     templates are built from scratch, tracking System76 / Pop!_OS COSMIC."
 echo "     Its signing key is PINNED in this installer and machine-verified after"
 echo "     every sync. The repo URL is checked for reachability at runtime; if it"
 echo "     is unavailable the install aborts cleanly rather than failing mid-way."
