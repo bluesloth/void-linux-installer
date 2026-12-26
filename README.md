@@ -1,5 +1,13 @@
 # Void Linux Advanced Recovery Installer
 
+> **AI assistance notice:** This repository was created and is maintained with
+> substantial assistance from AI coding agents (large language models) under
+> human direction. This applies to its packaging templates, patches, helper
+> scripts, tooling, documentation, commit messages, and release materials.
+> Upstream sources remain the work of their original authors under their own
+> licenses. AI-assisted content is provided "as is", without warranty of any
+> kind; review it before relying on it. See [AI-NOTICE.md](AI-NOTICE.md).
+
 A self-documenting, runit-based Void Linux installer that runs **exclusively on
 the outer host terminal of a Void Linux Live CD** and produces a
 recovery-first, snapshot-friendly system.

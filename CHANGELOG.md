@@ -2,6 +2,16 @@
 
 > **Merged (2026-11-16):** 3.2.08–3.2.16 updates imported from `CHANGELOG-void-installer.md` (Void_Linux_Installer 3.2.16 integration).
 
+## AI assistance notice — 2026-12-26
+
+Added a prominent AI assistance disclosure to the top of `README.md` and
+`AI-NOTICE.md`: the repository was created and is maintained with substantial
+assistance from AI coding agents (large language models) under human
+direction, covering templates, patches, helper scripts, tooling,
+documentation, commit messages, and release materials. Upstream sources
+remain the work of their original authors under their own licenses. No
+package, signature, index, tag, or release asset changed.
+
 ## [Version-3.2.28] — 2026-12-26 (Distrobox 2.0.0 / legacy 1.8.2.6) `[DISTROBOX-2OPT]`
 
 ### Changed
