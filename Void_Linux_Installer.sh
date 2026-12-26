@@ -2,7 +2,7 @@
 set -eE
 set -o pipefail
 
-SCRIPT_VERSION="Version-3.2.27"
+SCRIPT_VERSION="Version-3.2.28"
 
 AUTO_YES="${AUTO_YES:-0}"
 PROFILE_FILE="${PROFILE_FILE:-}"
@@ -620,9 +620,8 @@ _apply_optional_defaults() {
         DOCKER_GROUP_ADD="$DEFAULT_DOCKER_GROUP_ADD"
         INSTALL_DISTROBOX="$DEFAULT_DISTROBOX"
         case "$DEFAULT_DISTROBOX_TRACK" in
-            2) DISTROBOX_TRACK="current" ;;
-            3) DISTROBOX_TRACK="next" ;;
-            *) DISTROBOX_TRACK="stable" ;;
+            2) DISTROBOX_TRACK="legacy" ;;
+            *) DISTROBOX_TRACK="v2" ;;
         esac
         case "$DEFAULT_DISTROBOX_ENGINE" in
             2) DISTROBOX_DEFAULT_ENGINE="docker" ;;
@@ -634,7 +633,7 @@ _apply_optional_defaults() {
         INSTALL_DOCKER="false"
         DOCKER_GROUP_ADD="false"
         INSTALL_DISTROBOX="false"
-        DISTROBOX_TRACK="stable"
+        DISTROBOX_TRACK="v2"
         DISTROBOX_DEFAULT_ENGINE=""
     fi
     if [ "$INSTALL_PODMAN_ROOTLESS" = "true" ] || [ "$INSTALL_PODMAN_ROOTFUL" = "true" ]; then
@@ -684,7 +683,7 @@ _finalize_optional_state() {
     if [ "${SETUP_CONTAINERS:-false}" != "true" ]; then
         INSTALL_PODMAN_ROOTLESS="false"; INSTALL_PODMAN_ROOTFUL="false"
         INSTALL_DOCKER="false";          DOCKER_GROUP_ADD="false"
-        INSTALL_DISTROBOX="false";       DISTROBOX_TRACK="stable"
+        INSTALL_DISTROBOX="false";       DISTROBOX_TRACK="v2"
         DISTROBOX_DEFAULT_ENGINE=""
     fi
     if [ "${INSTALL_PODMAN_ROOTLESS:-false}" = "true" ] || [ "${INSTALL_PODMAN_ROOTFUL:-false}" = "true" ]; then
@@ -3229,8 +3228,8 @@ export DOCKER_GROUP_ADD
 
 if [ "$INSTALL_PODMAN_ROOTLESS" = "true" ] || [ "$INSTALL_PODMAN_ROOTFUL" = "true" ] || [ "$INSTALL_DOCKER" = "true" ]; then
     echo "NOTICE: distrobox has no xbps package on Void. If installed, it will be"
-    echo "built from upstream's official install script (fetched and run directly"
-    echo "from GitHub), not a package from a verified repository index."
+    echo "installed by upstream's official install script (fetched and run"
+    echo "directly from GitHub), not from a package in a verified repository index."
     ask "Also install distrobox? [y/N]: "
     read -r INSTALL_DISTROBOX_INPUT
     case "$INSTALL_DISTROBOX_INPUT" in
@@ -3244,28 +3243,28 @@ fi
 export INSTALL_DISTROBOX
 
 if [ "$INSTALL_DISTROBOX" = "true" ]; then
-    echo "Which distrobox release track do you want?"
-    echo "  1) Stable  — pinned to version 1.8.2.5 (legacy/bash codebase)"
-    echo "  2) Current — always fetches the latest legacy-branch release"
-    echo "  3) Next    — upstream's v2 Go rewrite (release-candidate branch,"
-    echo "     built from source, ~200MB of golang fetched to build it)."
-    echo "     Known rough edges: stop/rm can report a false timeout (use"
-    echo "     'podman kill'/'podman rm -f' as a workaround), an interrupted"
-    echo "     'enter' can require recreating that one container, and image"
-    echo "     pulls need an unqualified-search-registries entry (handled"
-    echo "     automatically by this script)."
+    echo "Which distrobox release do you want?"
+    echo "  1) Distrobox 2.0.0 — Go rewrite, pinned to version 2.0.0, installed"
+    echo "     from upstream's official prebuilt x86_64 binary"
+    echo "  2) Distrobox legacy 1.8.2.6 — shell/bash codebase, pinned to"
+    echo "     version 1.8.2.6"
+    if [ "$DEFAULT_DISTROBOX_TRACK" = "2" ]; then
+        _dbx_default_label="legacy 1.8.2.6"
+    else
+        _dbx_default_label="2.0.0"
+    fi
     while true; do
-        ask "Enter choice [1/2/3] (default ${DEFAULT_DISTROBOX_TRACK}: stable): "
+        ask "Enter choice [1/2] (default ${DEFAULT_DISTROBOX_TRACK}: ${_dbx_default_label}): "
         read -r DISTROBOX_TRACK_INPUT
         case "${DISTROBOX_TRACK_INPUT:-$DEFAULT_DISTROBOX_TRACK}" in
-            1) DISTROBOX_TRACK="stable"; break ;;
-            2) DISTROBOX_TRACK="current"; break ;;
-            3) DISTROBOX_TRACK="next"; break ;;
-            *) echo "Please enter 1, 2, or 3." >&2 ;;
+            1) DISTROBOX_TRACK="v2"; break ;;
+            2) DISTROBOX_TRACK="legacy"; break ;;
+            *) echo "Please enter 1 or 2." >&2 ;;
         esac
     done
+    unset _dbx_default_label
 else
-    DISTROBOX_TRACK="stable"
+    DISTROBOX_TRACK="v2"
 fi
 export DISTROBOX_TRACK
 
@@ -3298,7 +3297,7 @@ else
     INSTALL_DOCKER="false"
     DOCKER_GROUP_ADD="false"
     INSTALL_DISTROBOX="false"
-    DISTROBOX_TRACK="stable"
+    DISTROBOX_TRACK="v2"
     DISTROBOX_DEFAULT_ENGINE=""
     export INSTALL_PODMAN_ROOTLESS INSTALL_PODMAN_ROOTFUL INSTALL_PODMAN \
            INSTALL_DOCKER DOCKER_GROUP_ADD INSTALL_DISTROBOX DISTROBOX_TRACK \
@@ -6670,48 +6669,20 @@ if [ "$INSTALL_PODMAN" = "true" ]; then
     fi
 fi
 
-DISTROBOX_VERSION="1.8.2.5"
+DISTROBOX_V2_VERSION="2.0.0"
+DISTROBOX_LEGACY_VERSION="1.8.2.6"
 if [ "$INSTALL_DISTROBOX" = "true" ]; then
-    if [ "$DISTROBOX_TRACK" = "next" ]; then
-        if command -v curl >/dev/null 2>&1 && command -v git >/dev/null 2>&1; then
-            install_pkgs go
-            DBX_CLONE_DIR="/tmp/distrobox-next-build"
-            rm -rf "$DBX_CLONE_DIR"
-            DBX_CLONE_OK=0
-            for _dbx_attempt in 1 2 3; do
-                echo "==> Cloning distrobox (next track), attempt ${_dbx_attempt}/3..."
-                if git clone --quiet https://github.com/89luca89/distrobox.git "$DBX_CLONE_DIR"; then
-                    DBX_CLONE_OK=1
-                    break
-                fi
-                echo "==> distrobox clone attempt ${_dbx_attempt} failed, retrying in 5s..." >&2
-                sleep 5
-            done
-            if [ "$DBX_CLONE_OK" -ne 1 ]; then
-                echo "WARNING: distrobox 'next' track clone failed after 3 attempts — skipping distrobox install." >&2
-            else
-                (
-                    cd "$DBX_CLONE_DIR"
-                    git checkout --quiet next
-                    make build
-                    make install PREFIX=/usr/local
-                )
-                rm -f /usr/local/bin/distrobox-legacy-wrapper 2>/dev/null || true
-            fi
-        else
-            echo "WARNING: curl/git not found — skipping distrobox 'next' track install." >&2
-        fi
+    if [ "$DISTROBOX_TRACK" = "legacy" ]; then
+        DISTROBOX_VERSION="$DISTROBOX_LEGACY_VERSION"
     else
-        if command -v curl >/dev/null 2>&1; then
-            if [ "$DISTROBOX_TRACK" = "current" ]; then
-                curl -fsSL "https://raw.githubusercontent.com/89luca89/distrobox/legacy/install" | sh
-            else
-                curl -fsSL "https://raw.githubusercontent.com/89luca89/distrobox/legacy/install" \
-                    | sh -s -- --version "$DISTROBOX_VERSION"
-            fi
-        else
-            echo "WARNING: curl not found — skipping distrobox install." >&2
-        fi
+        DISTROBOX_VERSION="$DISTROBOX_V2_VERSION"
+    fi
+    if command -v curl >/dev/null 2>&1; then
+        echo "==> Installing distrobox ${DISTROBOX_VERSION} (${DISTROBOX_TRACK})..."
+        curl -fsSL "https://raw.githubusercontent.com/89luca89/distrobox/2.0.0/install" \
+            | sh -s -- --version "$DISTROBOX_VERSION"
+    else
+        echo "WARNING: curl not found — skipping distrobox install." >&2
     fi
 
     if [ -n "$DISTROBOX_DEFAULT_ENGINE" ]; then

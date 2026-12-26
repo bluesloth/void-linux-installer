@@ -2,6 +2,27 @@
 
 > **Merged (2026-11-16):** 3.2.08–3.2.16 updates imported from `CHANGELOG-void-installer.md` (Void_Linux_Installer 3.2.16 integration).
 
+## [Version-3.2.28] — 2026-12-26 (Distrobox 2.0.0 / legacy 1.8.2.6) `[DISTROBOX-2OPT]`
+
+### Changed
+
+- Replaced the three stale distrobox release tracks with two explicitly
+  pinned choices shown in the prompt:
+  1. **Distrobox 2.0.0** (default) — the Go rewrite, pinned to version
+     `2.0.0`, installed from upstream's official prebuilt x86_64 binary.
+  2. **Distrobox legacy 1.8.2.6** — the shell/bash codebase, pinned to
+     version `1.8.2.6`. (Upstream's 1.8.2.6 tag still reports `1.8.2.5` from
+     `distrobox --version`; the installer fetches the 1.8.2.6 tag itself.)
+- Both choices now use upstream's `2.0.0` install script with an explicit
+  `--version`; its defaults are stale (`main` still defaults `--v2` to
+  `2.0.0-rc.4`, and `legacy/install` still installs `1.8.2.5`).
+- Removed the `next` source-build path (it checked out a stale June 2026
+  branch and installed the Go toolchain) and the `current` rolling path
+  (it resolved to the same `1.8.2.5` as the old pinned stable). No Go
+  packages are installed for distrobox any more.
+- Current-version stamps in README.md / INSTALL_PROMPTS.md advanced to
+  Version-3.2.28.
+
 ## [Version-3.2.27] — 2026-12-26 (docs: COSMIC menu text) `[COSMIC-DOC-TEXT]`
 
 ### Changed

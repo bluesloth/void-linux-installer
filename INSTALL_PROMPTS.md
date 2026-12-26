@@ -2,7 +2,7 @@
 
 > **BEST-EFFORT CONVENIENCE GUIDE — NOT SOURCE OF TRUTH.**
 > This document is a human-readable snapshot of the interactive prompts in
-> `Void_Linux_Installer.sh` (current version: **Version-3.2.27**). It exists
+> `Void_Linux_Installer.sh` (current version: **Version-3.2.28**). It exists
 > purely to make planning/QA easier. The script's own prompt code is the
 > authoritative behavior — **this guide can drift out of sync and becomes
 > stale if the script changes.**
@@ -265,7 +265,11 @@ Header notes Flatpak was answered under Essentials (independent channel).
 - **Install VirtualBox? [y/N]** (`DEFAULT_VIRTUALBOX`)
 - **Containers:** set up containers now? `[y/N]`; if yes: Podman rootless
   `[y/N]`, Podman rootful `[y/N]`, Docker `[y/N]` (and if Docker, add user to
-  docker group `[y/N]`), distrobox `[y/N]` with track/engine choices as offered
+  docker group `[y/N]`), distrobox `[y/N]`; if yes, release choice: `1`
+  **Distrobox 2.0.0** (Go rewrite, pinned to `2.0.0`, prebuilt x86_64 binary;
+  default) or `2` **Distrobox legacy 1.8.2.6** (shell/bash, pinned to
+  `1.8.2.6`), then container-manager choice if both Podman and Docker were
+  selected
 - **Install and enable OpenSSH server (sshd)? [y/N]**; if yes: port (default
   `DEFAULT_SSH_PORT`), allow password auth `[y/N]`, allow root login
   (public-key only) `[y/N]`, import existing key from removable media `[y/N]`,
